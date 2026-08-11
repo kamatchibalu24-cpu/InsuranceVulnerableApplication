@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+  <div class="hero-inner">
+    <div class="eyebrow" style="color:var(--gold-light)">Auto · Home · Life</div>
+    <h1>Coverage that shows up when your life doesn't go to plan.</h1>
+    <p>SecureLife bundles auto, home, and life policies into one dashboard — quotes in under a minute, claims tracked in the open, and a support team that actually picks up.</p>
+    <div class="cta-row">
+      <a href="{{ url_for('quote_page') }}" class="btn btn-gold">Get an instant quote</a>
+      <a href="{{ url_for('register_page') }}" class="btn btn-outline">Create an account</a>
+    </div>
+  </div>
+</section>
+
+<div class="shell">
+  <div class="grid-3">
+    <div class="card">
+      <div class="eyebrow">Auto</div>
+      <h3>Drive covered</h3>
+      <p style="color:var(--muted); font-size:0.92rem;">Liability, collision and comprehensive plans with accident forgiveness after year one.</p>
+    </div>
+    <div class="card">
+      <div class="eyebrow">Home</div>
+      <h3>Protect your place</h3>
+      <p style="color:var(--muted); font-size:0.92rem;">Dwelling, personal property and flood-zone add-ons underwritten in real time.</p>
+    </div>
+    <div class="card">
+      <div class="eyebrow">Life</div>
+      <h3>Plan ahead</h3>
+      <p style="color:var(--muted); font-size:0.92rem;">Term and whole life policies with beneficiary management built in.</p>
+    </div>
+  </div>
+
+  <div class="section-head"><h2>For security researchers</h2></div>
+  <div class="card">
+    <p style="color:var(--muted); line-height:1.6;">This site is a deliberately vulnerable clone of a real insurance platform, built to practice finding and documenting API vulnerabilities against the <strong>OWASP API Security Top 10 (2023)</strong>. Register an account, poke around the dashboard, and inspect the <a href="{{ url_for('api_docs_page') }}" style="color:var(--gold); font-weight:600;">published API docs</a> as a starting point — but don't assume the docs are complete.</p>
+  </div>
+</div>
+{% endblock %}

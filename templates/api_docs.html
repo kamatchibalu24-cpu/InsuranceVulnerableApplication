@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="shell">
+  <div class="eyebrow">Developer</div>
+  <h1 style="margin-top:0;">SecureLife API — v2</h1>
+  <p style="color:var(--muted); max-width:640px;">This is the current, supported API surface for integrating with SecureLife. All endpoints are prefixed <span class="mono">/api/v2</span> and use bearer token authentication obtained from <span class="mono">POST /api/v2/login</span>.</p>
+
+  <div class="section-head"><h2>Authentication</h2></div>
+  <div class="doc-endpoint">
+    <span class="tag-method tag-post">POST</span>
+    <h4>/api/v2/login</h4>
+    <p style="color:var(--muted); font-size:0.88rem;">Exchange a username/password for a bearer token.</p>
+    <pre class="code-block">curl -X POST /api/v2/login -H "Content-Type: application/json" \
+  -d '{"username":"jane.doe","password":"password123"}'</pre>
+  </div>
+
+  <div class="section-head"><h2>Policies</h2></div>
+  <div class="doc-endpoint"><span class="tag-method tag-get">GET</span><h4>/api/v2/policies</h4><p style="color:var(--muted); font-size:0.88rem;">List your own policies.</p></div>
+  <div class="doc-endpoint"><span class="tag-method tag-get">GET</span><h4>/api/v2/policies/&lt;id&gt;</h4><p style="color:var(--muted); font-size:0.88rem;">Retrieve a single policy by id.</p></div>
+  <div class="doc-endpoint"><span class="tag-method tag-put">PUT</span><h4>/api/v2/policies/&lt;id&gt;</h4><p style="color:var(--muted); font-size:0.88rem;">Update a policy (beneficiary, type).</p></div>
+  <div class="doc-endpoint"><span class="tag-method tag-post">POST</span><h4>/api/v2/policies/quote</h4><p style="color:var(--muted); font-size:0.88rem;">Get an instant premium quote. No auth required.</p></div>
+  <div class="doc-endpoint"><span class="tag-method tag-get">GET</span><h4>/api/v2/policies/search?q=&amp;limit=</h4><p style="color:var(--muted); font-size:0.88rem;">Search policies by type.</p></div>
+  <div class="doc-endpoint"><span class="tag-method tag-post">POST</span><h4>/api/v2/policies/&lt;id&gt;/verify-document</h4><p style="color:var(--muted); font-size:0.88rem;">Submit a hosted document URL for verification.</p></div>
+  <div class="doc-endpoint"><span class="tag-method tag-get">GET</span><h4>/api/v2/policies/&lt;id&gt;/risk-score</h4><p style="color:var(--muted); font-size:0.88rem;">Refresh a policy's risk score via our underwriting data partner.</p></div>
+
+  <div class="section-head"><h2>Claims</h2></div>
+  <div class="doc-endpoint"><span class="tag-method tag-post">POST</span><h4>/api/v2/claims</h4><p style="color:var(--muted); font-size:0.88rem;">File a new claim against a policy.</p></div>
+  <div class="doc-endpoint"><span class="tag-method tag-get">GET</span><h4>/api/v2/claims/&lt;id&gt;</h4><p style="color:var(--muted); font-size:0.88rem;">Retrieve a claim by id.</p></div>
+  <div class="doc-endpoint"><span class="tag-method tag-post">POST</span><h4>/api/v2/claims/&lt;id&gt;/approve</h4><p style="color:var(--muted); font-size:0.88rem;">Approve a claim (adjuster role).</p></div>
+
+  <div class="section-head"><h2>Users</h2></div>
+  <div class="doc-endpoint"><span class="tag-method tag-get">GET</span><h4>/api/v2/users/&lt;id&gt;</h4><p style="color:var(--muted); font-size:0.88rem;">Retrieve a user profile.</p></div>
+  <div class="doc-endpoint"><span class="tag-method tag-put">PUT</span><h4>/api/v2/users/&lt;id&gt;</h4><p style="color:var(--muted); font-size:0.88rem;">Update your profile.</p></div>
+
+  <div class="alert alert-info" style="margin-top:40px;">
+    This page reflects the endpoints our developer relations team has published and kept up to date. If you're testing this API for a security assessment, treat this document as a starting inventory rather than the full picture.
+  </div>
+</div>
+{% endblock %}

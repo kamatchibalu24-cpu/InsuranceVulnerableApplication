@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="shell narrow">
+  <div class="eyebrow">Account</div>
+  <h1 style="margin-top:0;">Your profile</h1>
+  <div class="card">
+    <div class="field"><label>Full name</label><input type="text" id="p-name" value="{{ user['full_name'] }}"></div>
+    <div class="field"><label>Email</label><input type="text" id="p-email" value="{{ user['email'] }}"></div>
+    <div class="field"><label>Phone</label><input type="text" id="p-phone" value="{{ user['phone'] or '' }}"></div>
+    <button class="btn btn-navy" id="save-btn">Save changes</button>
+    <pre id="save-result" class="code-block" style="display:none; margin-top:16px;"></pre>
+    <div class="alert alert-info" style="margin-top:20px; font-size:0.8rem;">
+      Saving sends <span class="mono">PUT /api/v2/users/{{ user['id'] }}</span> with whatever fields you've changed.
+    </div>
+  </div>
+</div>
+<script>
+document.getElementById('save-btn').addEventListener('click', async () => {
+  const body = {
+    full_name: document.getElementById('p-name').value,
+    email: document.getElementById('p-email').value,
+    phone: document.getElementById('p-phone').value,
+  };
+  const r = await apiFetch('/api/v2/users/{{ user["id"] }}', { method: 'PUT', body: JSON.stringify(body) });
+  const data = await r.json();
+  const out = document.getElementById('save-result');
+  out.style.display = 'block';
+  out.textContent = JSON.stringify(data, null, 2);
+});
+</script>
+{% endblock %}

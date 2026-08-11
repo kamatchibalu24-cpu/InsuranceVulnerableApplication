@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="shell">
+  <div class="eyebrow">Internal</div>
+  <h1 style="margin-top:0;">Admin console</h1>
+  {% if user['role'] != 'admin' %}
+  <div class="alert alert-warn">You're signed in as <strong>{{ user['role'] }}</strong>, not an admin — yet this page rendered anyway. That's worth writing down.</div>
+  {% endif %}
+
+  <div class="section-head"><h2>All users</h2></div>
+  <div class="card" style="padding:0; overflow-x:auto;">
+    <table>
+      <thead><tr><th>ID</th><th>Username</th><th>Full name</th><th>Role</th><th>SSN</th><th>API key</th></tr></thead>
+      <tbody>
+        {% for u in users %}
+        <tr>
+          <td class="mono">{{ u['id'] }}</td>
+          <td>{{ u['username'] }}</td>
+          <td>{{ u['full_name'] }}</td>
+          <td><span class="badge badge-{{ u['role'] }}">{{ u['role'] }}</span></td>
+          <td class="mono" style="font-size:0.78rem;">{{ u['ssn'] }}</td>
+          <td class="mono" style="font-size:0.72rem;">{{ u['api_key'] }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="section-head"><h2>All policies</h2></div>
+  <div class="card" style="padding:0; overflow-x:auto;">
+    <table>
+      <thead><tr><th>ID</th><th>Policy #</th><th>Owner (user_id)</th><th>Type</th><th>Status</th><th>Internal notes</th></tr></thead>
+      <tbody>
+        {% for p in policies %}
+        <tr>
+          <td class="mono">{{ p['id'] }}</td>
+          <td class="mono">{{ p['policy_number'] }}</td>
+          <td class="mono">{{ p['user_id'] }}</td>
+          <td>{{ p['type'] }}</td>
+          <td><span class="badge badge-{{ p['status'] }}">{{ p['status'] }}</span></td>
+          <td style="font-size:0.8rem; color:var(--muted); white-space:pre-wrap;">{{ p['internal_notes'] }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="section-head"><h2>All claims</h2></div>
+  <div class="card" style="padding:0; overflow-x:auto;">
+    <table>
+      <thead><tr><th>ID</th><th>Policy ID</th><th>User ID</th><th>Amount</th><th>Status</th></tr></thead>
+      <tbody>
+        {% for c in claims %}
+        <tr>
+          <td class="mono">{{ c['id'] }}</td>
+          <td class="mono">{{ c['policy_id'] }}</td>
+          <td class="mono">{{ c['user_id'] }}</td>
+          <td>${{ "%.2f"|format(c['amount_requested']) }}</td>
+          <td><span class="badge badge-{{ c['status'] }}">{{ c['status'] }}</span></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

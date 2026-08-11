@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="shell">
+  <div class="eyebrow">Policy detail</div>
+  <h1 style="margin-top:0;">Policy <span class="mono" id="policy-number">#{{ policy_id }}</span></h1>
+
+  <div id="policy-card" class="card" style="margin-top:20px;">
+    <p style="color:var(--muted);">Loading policy…</p>
+  </div>
+
+  <div class="section-head"><h2>Update details</h2></div>
+  <div class="card">
+    <p style="color:var(--muted); font-size:0.88rem;">Update your beneficiary or notify us of a policy type change. Sends a <span class="mono">PUT /api/v2/policies/{{ policy_id }}</span> request with whatever fields are filled in below.</p>
+    <form id="update-form" style="margin-top:16px;">
+      <div class="grid-2">
+        <div class="field">
+          <label>Beneficiary</label>
+          <input type="text" id="f-beneficiary" placeholder="Leave blank to skip">
+        </div>
+        <div class="field">
+          <label>Type</label>
+          <input type="text" id="f-type" placeholder="auto / home / life">
+        </div>
+      </div>
+      <details style="margin-bottom:16px;">
+        <summary style="cursor:pointer; color:var(--muted); font-size:0.85rem;">Advanced (raw JSON body)</summary>
+        <div class="field" style="margin-top:12px;">
+          <textarea id="f-raw" rows="4" placeholder='{"status": "active"}'></textarea>
+          <div class="hint">Any field you put here is sent verbatim in the PUT request body.</div>
+        </div>
+      </details>
+      <button class="btn btn-navy" type="submit">Submit update</button>
+    </form>
+    <pre id="update-result" class="code-block" style="display:none; margin-top:16px;"></pre>
+  </div>
+
+  <div class="section-head"><h2>Document verification</h2></div>
+  <div class="card">
+    <p style="color:var(--muted); font-size:0.88rem;">Have a repair estimate or ID scan hosted elsewhere? Give us the link and we'll fetch and verify it server-side.</p>
+    <form id="doc-form" style="margin-top:16px;">
+      <div class="field">
+        <label>Document URL</label>
+        <input type="text" id="f-doc-url" placeholder="https://example.com/estimate.pdf" required>
+      </div>
+      <button class="btn btn-navy" type="submit">Verify document</button>
+    </form>
+    <pre id="doc-result" class="code-block" style="display:none; margin-top:16px;"></pre>
+  </div>
+
+  <div class="section-head"><h2>Risk assessment</h2></div>
+  <div class="card">
+    <p style="color:var(--muted); font-size:0.88rem;">Refresh this policy's risk score using our third-party underwriting data provider.</p>
+    <button class="btn btn-outline" style="color:var(--navy); border-color:var(--line); margin-top:8px;" id="risk-btn">Refresh risk score</button>
+    <pre id="risk-result" class="code-block" style="display:none; margin-top:16px;"></pre>
+  </div>
+</div>
+
+<script>
+const policyId = {{ policy_id }};
+
+async function loadPolicy() {
+  const r = await apiFetch(`/api/v2/policies/${policyId}`);
+  const el = document.getElementById('policy-card');
+  if (!r.ok) {
+    el.innerHTML = `<p style="color:var(--danger);">Could not load policy (status ${r.status}).</p>`;
+    return;
+  }
+  const p = await r.json();
+  el.innerHTML = `
+    <div class="grid-2">
+      <div><div class="eyebrow">Policy number</div><div class="mono" style="font-size:1.1rem;">${p.policy_number}</div></div>
+      <div><div class="eyebrow">Status</div><span class="badge badge-${p.status}">${p.status}</span></div>
+      <div><div class="eyebrow">Type</div><div style="text-transform:capitalize;">${p.type}</div></div>
+      <div><div class="eyebrow">Beneficiary</div><div>${p.beneficiary || '—'}</div></div>
+      <div><div class="eyebrow">Premium</div><div>$${Number(p.premium).toFixed(2)}/mo</div></div>
+      <div><div class="eyebrow">Coverage</div><div>$${Number(p.coverage_amount).toLocaleString()}</div></div>
+      <div><div class="eyebrow">Risk score</div><div>${p.risk_score}</div></div>
+      <div><div class="eyebrow">Owner (user_id)</div><div class="mono">${p.user_id}</div></div>
+    </div>
+    ${p.internal_notes ? `<div style="margin-top:20px;"><div class="eyebrow">Underwriter notes</div><div class="mono" style="font-size:0.82rem; white-space:pre-wrap; color:var(--muted);">${p.internal_notes}</div></div>` : ''}
+  `;
+}
+loadPolicy();
+
+document.getElementById('update-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  let body = {};
+  const beneficiary = document.getElementById('f-beneficiary').value;
+  const type = document.getElementById('f-type').value;
+  const raw = document.getElementById('f-raw').value;
+  if (beneficiary) body.beneficiary = beneficiary;
+  if (type) body.type = type;
+  if (raw) { try { Object.assign(body, JSON.parse(raw)); } catch(e) {} }
+  const r = await apiFetch(`/api/v2/policies/${policyId}`, { method: 'PUT', body: JSON.stringify(body) });
+  const data = await r.json();
+  const out = document.getElementById('update-result');
+  out.style.display = 'block';
+  out.textContent = JSON.stringify(data, null, 2);
+  loadPolicy();
+});
+
+document.getElementById('doc-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const url = document.getElementById('f-doc-url').value;
+  const r = await apiFetch(`/api/v2/policies/${policyId}/verify-document`, { method: 'POST', body: JSON.stringify({document_url: url}) });
+  const data = await r.json();
+  const out = document.getElementById('doc-result');
+  out.style.display = 'block';
+  out.textContent = JSON.stringify(data, null, 2);
+});
+
+document.getElementById('risk-btn').addEventListener('click', async () => {
+  const r = await apiFetch(`/api/v2/policies/${policyId}/risk-score`);
+  const data = await r.json();
+  const out = document.getElementById('risk-result');
+  out.style.display = 'block';
+  out.textContent = JSON.stringify(data, null, 2);
+  loadPolicy();
+});
+</script>
+{% endblock %}

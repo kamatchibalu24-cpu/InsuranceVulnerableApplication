@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="shell">
+  <div class="eyebrow">Claims</div>
+  <h1 style="margin-top:0;">File and track claims</h1>
+
+  <div class="grid-2" style="align-items:start; margin-top:24px;">
+    <div class="card">
+      <h3 style="margin-top:0;">File a new claim</h3>
+      <form id="claim-form">
+        <div class="field">
+          <label>Policy</label>
+          <select id="c-policy" required>
+            {% for p in policies %}
+            <option value="{{ p['id'] }}">{{ p['policy_number'] }} ({{ p['type'] }})</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="field">
+          <label>Description</label>
+          <textarea id="c-desc" rows="3" required></textarea>
+        </div>
+        <div class="field">
+          <label>Amount requested ($)</label>
+          <input type="number" id="c-amount" step="0.01" required>
+        </div>
+        <button class="btn btn-navy" type="submit">Submit claim</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top:0;">Look up a claim by ID</h3>
+      <p style="color:var(--muted); font-size:0.85rem;">Enter any claim ID to view its details via <span class="mono">GET /api/v2/claims/&lt;id&gt;</span>.</p>
+      <div class="field">
+        <input type="number" id="lookup-id" placeholder="Claim ID">
+      </div>
+      <button class="btn btn-outline" style="color:var(--navy); border-color:var(--line);" id="lookup-btn">Look up</button>
+      <pre id="lookup-result" class="code-block" style="display:none; margin-top:16px;"></pre>
+      <button class="btn btn-danger btn-sm" id="approve-btn" style="margin-top:10px; display:none;">Approve this claim</button>
+    </div>
+  </div>
+
+  <div class="section-head"><h2>Your claims</h2></div>
+  <div class="card" style="padding:0;">
+    <table>
+      <thead><tr><th>Claim ID</th><th>Policy</th><th>Description</th><th>Amount</th><th>Status</th></tr></thead>
+      <tbody>
+        {% for c in claims %}
+        <tr>
+          <td class="mono">#{{ c['id'] }}</td>
+          <td class="mono">{{ c['policy_number'] }}</td>
+          <td>{{ c['description'] }}</td>
+          <td>${{ "%.2f"|format(c['amount_requested']) }}</td>
+          <td><span class="badge badge-{{ c['status'] }}">{{ c['status'] }}</span></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5" style="text-align:center; color:var(--muted); padding:30px;">No claims yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+document.getElementById('claim-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const body = {
+    policy_id: parseInt(document.getElementById('c-policy').value),
+    description: document.getElementById('c-desc').value,
+    amount_requested: parseFloat(document.getElementById('c-amount').value),
+  };
+  const r = await apiFetch('/api/v2/claims', { method: 'POST', body: JSON.stringify(body) });
+  if (r.ok) location.reload();
+});
+
+let lastLookupId = null;
+document.getElementById('lookup-btn').addEventListener('click', async () => {
+  const id = document.getElementById('lookup-id').value;
+  if (!id) return;
+  lastLookupId = id;
+  const r = await apiFetch(`/api/v2/claims/${id}`);
+  const data = await r.json();
+  const out = document.getElementById('lookup-result');
+  out.style.display = 'block';
+  out.textContent = JSON.stringify(data, null, 2);
+  document.getElementById('approve-btn').style.display = r.ok ? 'inline-block' : 'none';
+});
+
+document.getElementById('approve-btn').addEventListener('click', async () => {
+  const r = await apiFetch(`/api/v2/claims/${lastLookupId}/approve`, { method: 'POST' });
+  const data = await r.json();
+  document.getElementById('lookup-result').textContent = JSON.stringify(data, null, 2);
+});
+</script>
+{% endblock %}

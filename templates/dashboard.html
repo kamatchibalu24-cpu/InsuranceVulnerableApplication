@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="shell">
+  <div class="eyebrow">Welcome back</div>
+  <h1 style="margin-top:0;">{{ user['full_name'] }}</h1>
+
+  <div class="grid-3" style="margin-top:32px;">
+    <div class="card stat">
+      <div class="num">{{ policies|length }}</div>
+      <div class="label">Active policies</div>
+    </div>
+    <div class="card stat">
+      <div class="num">{{ claims|length }}</div>
+      <div class="label">Claims filed</div>
+    </div>
+    <div class="card stat">
+      <div class="num">${{ "%.2f"|format(policies|sum(attribute='premium') if policies else 0) }}</div>
+      <div class="label">Monthly premium total</div>
+    </div>
+  </div>
+
+  <div class="section-head"><h2>Your policies</h2><a href="{{ url_for('policies_page') }}" class="btn btn-outline btn-sm" style="color:var(--navy); border-color:var(--line);">View all</a></div>
+  <div class="card" style="padding:0;">
+    <table>
+      <thead><tr><th>Policy #</th><th>Type</th><th>Premium</th><th>Coverage</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+        {% for p in policies %}
+        <tr>
+          <td class="mono">{{ p['policy_number'] }}</td>
+          <td style="text-transform:capitalize;">{{ p['type'] }}</td>
+          <td>${{ "%.2f"|format(p['premium']) }}/mo</td>
+          <td>${{ "{:,.0f}".format(p['coverage_amount']) }}</td>
+          <td><span class="badge badge-{{ p['status'] }}">{{ p['status'] }}</span></td>
+          <td><a href="{{ url_for('policy_detail_page', policy_id=p['id']) }}" style="color:var(--navy); font-weight:600; font-size:0.85rem;">View →</a></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" style="text-align:center; color:var(--muted); padding:30px;">No policies yet. <a href="{{ url_for('quote_page') }}" style="color:var(--gold);">Get a quote</a> to start.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="section-head"><h2>Recent claims</h2><a href="{{ url_for('claims_page') }}" class="btn btn-outline btn-sm" style="color:var(--navy); border-color:var(--line);">View all</a></div>
+  <div class="card" style="padding:0;">
+    <table>
+      <thead><tr><th>Claim #</th><th>Description</th><th>Amount</th><th>Status</th></tr></thead>
+      <tbody>
+        {% for c in claims %}
+        <tr>
+          <td class="mono">#{{ c['id'] }}</td>
+          <td>{{ c['description'] }}</td>
+          <td>${{ "%.2f"|format(c['amount_requested']) }}</td>
+          <td><span class="badge badge-{{ c['status'] }}">{{ c['status'] }}</span></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="4" style="text-align:center; color:var(--muted); padding:30px;">No claims filed.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="shell">
+  <div class="eyebrow">Coverage</div>
+  <h1 style="margin-top:0;">Your policies</h1>
+
+  <div class="card" style="padding:0; margin-top:24px;">
+    <table>
+      <thead><tr><th>Policy #</th><th>Type</th><th>Beneficiary</th><th>Premium</th><th>Coverage</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+        {% for p in policies %}
+        <tr>
+          <td class="mono">{{ p['policy_number'] }} <span style="color:var(--muted);">(id {{ p['id'] }})</span></td>
+          <td style="text-transform:capitalize;">{{ p['type'] }}</td>
+          <td>{{ p['beneficiary'] }}</td>
+          <td>${{ "%.2f"|format(p['premium']) }}/mo</td>
+          <td>${{ "{:,.0f}".format(p['coverage_amount']) }}</td>
+          <td><span class="badge badge-{{ p['status'] }}">{{ p['status'] }}</span></td>
+          <td><a href="{{ url_for('policy_detail_page', policy_id=p['id']) }}" style="color:var(--navy); font-weight:600; font-size:0.85rem;">Manage →</a></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7" style="text-align:center; color:var(--muted); padding:30px;">No policies yet. <a href="{{ url_for('quote_page') }}" style="color:var(--gold);">Get a quote</a> to start.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="alert alert-info" style="margin-top:30px;">
+    Policy detail pages load data client-side from <span class="mono">GET /api/v2/policies/&lt;id&gt;</span> — try changing the id in the URL bar on a detail page.
+  </div>
+</div>
+{% endblock %}

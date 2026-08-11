@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="shell narrow">
+  <div class="eyebrow">Welcome back</div>
+  <h1 style="font-size:2rem; margin-top:0;">Sign in to SecureLife</h1>
+  <div class="form-card">
+    {% if error %}<div class="alert alert-error mono" style="white-space:pre-wrap;">{{ error }}</div>{% endif %}
+    <form method="POST" action="{{ url_for('login_page') }}">
+      <div class="field">
+        <label>Username</label>
+        <input type="text" name="username" required autofocus>
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <input type="password" name="password" required>
+      </div>
+      <button class="btn btn-navy" type="submit" style="width:100%;">Sign in</button>
+    </form>
+    <p style="margin-top:18px; font-size:0.88rem;">
+      <a href="{{ url_for('forgot_password') }}" style="color:var(--gold-light,#a5793d); font-weight:600;">Forgot password?</a>
+      &nbsp;·&nbsp;
+      <a href="{{ url_for('register_page') }}" style="color:var(--navy); font-weight:600;">Create an account</a>
+    </p>
+    <div class="alert alert-info" style="margin-top:24px; font-size:0.8rem;">
+      Demo accounts: <span class="mono">admin / admin123</span>, <span class="mono">jane.doe / password123</span>, <span class="mono">bob.smith / letmein</span>
+    </div>
+  </div>
+</div>
+{% endblock %}

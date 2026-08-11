@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="shell narrow">
+  <div class="eyebrow">Instant quote</div>
+  <h1 style="margin-top:0;">See your estimated premium</h1>
+  <div class="form-card">
+    <form id="quote-form">
+      <div class="field">
+        <label>Coverage type</label>
+        <select id="q-type">
+          <option value="auto">Auto</option>
+          <option value="home">Home</option>
+          <option value="life">Life</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Age</label>
+        <input type="number" id="q-age" value="30" min="18" max="99">
+      </div>
+      <div class="field">
+        <label>Coverage amount ($)</label>
+        <input type="number" id="q-coverage" value="100000" step="1000">
+      </div>
+      <button class="btn btn-navy" type="submit" style="width:100%;">Calculate premium</button>
+    </form>
+    <div id="quote-result" style="display:none; margin-top:24px; text-align:center;">
+      <div class="eyebrow">Estimated monthly premium</div>
+      <div class="display" style="font-size:2.4rem;" id="quote-amount"></div>
+    </div>
+  </div>
+</div>
+<script>
+document.getElementById('quote-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const body = {
+    type: document.getElementById('q-type').value,
+    age: parseFloat(document.getElementById('q-age').value),
+    coverage_amount: parseFloat(document.getElementById('q-coverage').value),
+  };
+  const r = await fetch('/api/v2/policies/quote', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body) });
+  const data = await r.json();
+  document.getElementById('quote-result').style.display = 'block';
+  document.getElementById('quote-amount').textContent = '$' + data.estimated_premium.toFixed(2);
+});
+</script>
+{% endblock %}
